@@ -24,20 +24,29 @@ TAKAL has two parts working together:
 - **Multivariate model** *(the main model)* — uses six economic indicators to
   forecast the price.
 - **Univariate model** *(the baseline)* — uses only the rice price's own recent
-  history. It exists so we can prove the economic indicators actually help.
+  history. It exists so we can test whether the economic indicators actually help.
 
-### What the dashboard shows — three tabs
+### What the dashboard shows
+By default the dashboard opens on a plain-language **Overview**. Switching on
+**View Technical Details** in the sidebar opens four tabs, and a sidebar selector
+switches every view between the multivariate and univariate models. **Export
+report** downloads the selected sections as a PDF or Excel file.
+
 | Tab | What you see |
 |-----|--------------|
-| **📈 Price Forecast** | Predicted vs. actual prices across the held-out test period, with quick summary cards. |
-| **📊 Benchmarking** | Accuracy scores (RMSE, MAE, MAPE, R²), a model-comparison table, and a statistical test proving which model is better. |
-| **💡 Explainability** | Which factors matter most (SHAP), a per-week breakdown of *why* a given price was predicted, and how each factor influences the forecast. |
+| **Forecast & Overview** | Predicted vs. actual prices across the held-out test period, with quick summary cards. |
+| **12-Week Forecast** | The forward-looking forecast for the 12 weeks after the last observed week, with its SHAP drivers. It is not evaluated against actual prices. |
+| **Benchmarking / Metrics** | Accuracy scores (RMSE, MAE, MAPE, R²), a model-comparison table, and a statistical test of whether the difference between the models is significant. |
+| **Explainability / SHAP** | Which factors matter most (SHAP), a per-week breakdown of *why* a given price was predicted, and how each factor influences the forecast. |
 
 ### Inputs and outputs
 - **Input:** `THESIS-MASTER_DATASET.xlsx` — 330 weekly rows (Jan 2020 → Apr 2026)
   of rice prices and economic indicators.
 - **Output:** `artifacts/results.json` — the predictions, accuracy scores, and
-  explanations that the dashboard reads.
+  explanations that the dashboard reads. It also holds the forward forecast
+  (`future_forecast`: the 12 weeks after the last observed week, 2026-05-04 to
+  2026-07-20, with its SHAP attributions) and a note (`meta.future_forecast_note`)
+  listing inputs that fall outside the training range.
 
 ---
 
@@ -53,7 +62,8 @@ Rice prices don't move in a vacuum — fuel costs, the peso's exchange rate,
 harvest volumes, imports, and government stockpiles all push and pull them. The
 multivariate model captures these forces; the univariate baseline shows how much
 accuracy you *gain* by including them. In this build, the multivariate model is
-**statistically significantly more accurate** (see results below).
+**not statistically significantly more accurate** than the univariate baseline
+(see results below).
 
 **Why explainability (SHAP)?** A deep-learning model like an LSTM is a
 "black box" — it can predict a price spike without telling you *why*. For
@@ -127,7 +137,7 @@ layout. General readers can stop above.*
 - **Split:** **80/20 chronological** (no shuffling) — the last ~66 weeks are the
   held-out test targets. Each horizon uses the same 66 target dates, with the
   corresponding earlier observed history as its input.
-- **Lookback window `L`:** *lightly tuned* over `{4, 8, 12, 16}`; the value with
+- **Lookback window `L`:** *lightly tuned* over `{2, 3, 4, 6, 8, 12}`; the value with
   the lowest validation loss is chosen and used for **both** models (kept constant
   for a controlled comparison). The grid and choice are recorded in the results
   file (`meta.lookback_L`, `meta.lookback_grid_val_loss`).
@@ -144,25 +154,28 @@ layout. General readers can stop above.*
   SHAP values are converted from the model's normalized output to **PHP/kg**.
 
 ### Data handling
-- `rice_import_mt` has 9 missing trailing weeks (Mar–Apr 2026); these are
-  **forward-filled** with the last observed value (5049 MT), matching the thesis's
-  stated imputation method. These weeks fall in the test set, so model *training*
-  is unaffected.
+- `rice_import_mt` has no published value for the 13 weeks from 2026-02-02 to
+  2026-04-27. In the master dataset these weeks are **filled** with the last known
+  figure (433,711.9 MT, January 2026). Because the cells are already filled in the
+  spreadsheet, the pipeline reads them as ordinary values and does not flag them in
+  `meta.data_note`; the code's own trailing forward-fill only applies to blank cells.
+  These weeks fall in the test set, so model *training* is unaffected.
 - All six feature columns must be populated or the pipeline stops with a clear
   error.
 
 ### Results (current run)
 | Model | h=1 RMSE | MAE | MAPE | R² | Overall RMSE | MAE | MAPE | R² |
 |-------|---------:|----:|-----:|---:|-------------:|----:|-----:|---:|
-| Multivariate | 2.5663 | 2.1438 | 5.3774% | -1.3339 | 4.9997 | 4.2337 | 10.6771% | -7.8582 |
-| Univariate | 2.1215 | 1.7466 | 4.3624% | -0.5950 | 4.9831 | 4.0124 | 10.0855% | -7.7994 |
+| Multivariate | 1.1995 | 0.9169 | 2.2872% | 0.4901 | 1.7780 | 1.3885 | 3.4559% | -0.1203 |
+| Univariate | 1.0049 | 0.7272 | 1.7640% | 0.6421 | 1.5953 | 1.2490 | 3.0743% | 0.0981 |
 
-- **Chosen lookback `L` = 12**; the common test period is 66 weeks
-  (2025-01-27 → 2026-04-27).
-- **Overall Diebold-Mariano:** statistic = 0.0610, **p = 0.951509 (> 0.05)** →
-  H₀ is retained. The h=1 RMSEs are not close to the former one-step results
-  (0.6373 multivariate, 0.8176 univariate); these are newly trained direct
-  multi-horizon models.
+- **Chosen lookback `L` = 2** (lowest validation loss, 0.0230); the common test
+  period is 66 weeks (2025-01-27 → 2026-04-27). Windows: 202 train / 38 validation / 66 test.
+- **Overall Diebold-Mariano:** statistic = 0.6149, **p = 0.540779 (> 0.05)** →
+  H₀ is retained: the multivariate model is **not** significantly better than the
+  univariate baseline. No individual horizon (1–12 weeks) is significant either.
+  The univariate model has the lower overall error, but the difference is not statistically significant.
+- Results come from one training run (seed 42); retraining can give slightly different values.
 
 *(Values come from `artifacts/results.json`; re-running the pipeline regenerates
 them.)*
@@ -191,7 +204,8 @@ code changes.
   be read with that in mind.
 - **Offline, not live.** TAKAL forecasts from a pre-compiled dataset; it does not
   ingest real-time feeds. New data requires re-running `python -m model.run_all`.
-- **Imputed imports.** The final 9 weeks of import volume are forward-filled (see
-  above).
+- **Imputed imports.** The 13 weeks of import volume from 2026-02-02 to 2026-04-27
+  are filled with the last known figure (see above) and are not flagged by the
+  pipeline, so this note and the thesis text are the only record.
 - **Data-quality caveat.** Recent diesel prices (Mar–Apr 2026, up to ~₱154/L) are
   unusually high versus a typical ₱50–70/L range — worth verifying at the source.
