@@ -13,7 +13,7 @@ import os
 # Paths
 # --------------------------------------------------------------------------- #
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATASET_PATH = os.path.join(ROOT, "THESIS-MASTER_DATASET.xlsx")
+DATASET_PATH = os.path.join(ROOT, "THESIS-MASTER_DATASET_TOOL.xlsx")
 DATASET_SHEET = "Clean Table"
 ARTIFACTS_DIR = os.path.join(ROOT, "artifacts")
 RESULTS_JSON = os.path.join(ARTIFACTS_DIR, "results.json")

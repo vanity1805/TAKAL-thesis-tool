@@ -2,7 +2,7 @@
 
 **A plain-language project brief for non-technical readers**
 
-*Prepared 27 October 2026. Figures come from the forecasting run of 26 October 2026, which used weekly data up to 27 April 2026.*
+*Prepared 28 November 2026. Figures come from the forecasting run of 28 November 2026, which used weekly data up to 27 April 2026.*
 
 ---
 
@@ -80,27 +80,29 @@ The model learns from one spreadsheet, `THESIS-MASTER_DATASET.xlsx`, with **330 
 | **Retail rice price** (the thing being forecast; the average of local and imported regular-milled rice) | ₱ per kg | 34.58 – 50.30 | Weekly |
 | **Diesel price** | ₱ per liter | 27.84 – 153.70 | Weekly |
 | **USD/PHP exchange rate** | ₱ per US$ | 47.73 – 60.98 | Weekly |
-| **Rice imports** | metric tons | 5,049 – 607,760 | Updated about 73 times in 330 weeks* |
+| **Rice imports** | metric tons | 34,535 – 607,760 | Updated about 72 times in 330 weeks* |
 | **Rice stockpile** | metric tons | 187,733 – 3,158,540 | Updated about 75 times in 330 weeks* |
 | **Palay (unmilled rice) production** | metric tons | 3,329,180 – 7,408,000 | Updated about 24 times in 330 weeks* |
 
 \* These are published less often than weekly, so the same figure is repeated across weeks until a new one appears.
 
-**Where the data originally came from:** the spreadsheet records *what* each column is but not *who published it*. The thesis team should complete the table below before this brief is shared outside the project.
+**Where the data originally came from** (as described in Chapter 3 of the thesis). All data are secondary data from Philippine government sources; national-level figures are used for the indicators that are not published by region.
 
-| Information | Original publisher / publication | Access date |
+| Information | Original publisher / publication | Period and frequency |
 |---|---|---|
-| Retail rice price (local and imported) | *To be completed by the thesis team* | *To be completed* |
-| Diesel price | *To be completed by the thesis team* | *To be completed* |
-| USD/PHP exchange rate | *To be completed by the thesis team* | *To be completed* |
-| Rice imports | *To be completed by the thesis team* | *To be completed* |
-| Rice stockpile | *To be completed by the thesis team* | *To be completed* |
-| Palay production | *To be completed by the thesis team* | *To be completed* |
+| Retail rice price (local and imported regular-milled, NCR) | Department of Agriculture (DA): weekly average regular and imported commercial rice prices (DA Google Sheets file for January 2020 to May 2025; DA Price Monitoring portal for June 2025 to April 2026). The two series are averaged into one composite price. | January 2020 – April 2026, weekly |
+| Diesel price (NCR) | Department of Energy (DOE): Retail Pump Prices, NCR (two downloadable records joined into one series) | January 2020 – April 2026, weekly |
+| USD/PHP exchange rate | Bangko Sentral ng Pilipinas (BSP): External Sector Statistics, daily exchange rates averaged into weekly values | January 2020 – April 2026, daily averaged to weekly |
+| Rice imports | PhilRice Ricelytics Data Catalog (monthly import volume), cross-checked against annual Philippine Statistics Authority (PSA) OpenSTAT figures | Monthly, repeated across weeks |
+| Rice stockpile | PSA: Rice and Corn Stocks Inventory (national stocks in commercial warehouses, NFA facilities and households) | Monthly, repeated across weeks |
+| Palay production | PSA: Palay Production and Prices publication (original, not seasonally adjusted, quarterly figures) | Q1 2020 – Q1 2026, quarterly, repeated across weeks |
+
+*Access dates are not recorded in the thesis; add them here if they are needed.*
 
 **Data quality notes**
-- The **last 9 weeks of rice imports** (March–April 2026) were not yet available and were filled in by repeating the last known figure (5,049 metric tons). This is a standard, documented approach, but it is an assumption.
+- The **rice import figures for the 13 weeks from 2 February to 27 April 2026** were not available and were filled in by repeating the last known figure (433,711.9 metric tons, January 2026). This is a standard, documented approach, but it is an assumption.
 - **Diesel prices in March–April 2026** (up to ₱153.70 per liter) are far above anything earlier in the data. They should be double-checked against the original source.
-- Several indicators in the latest weeks (diesel, exchange rate, imports, stockpile) fall **outside the range the model learned from**. The model has never seen such conditions, so forecasts that depend on them are less dependable.
+- Several indicators during the test period fall **outside the range the model learned from**: diesel prices and the exchange rate went above it, while some weeks of rice imports and rice stockpile fell below it. The model has never seen such conditions, so forecasts that depend on them are less dependable.
 
 ---
 
@@ -111,9 +113,9 @@ Measured on the 66 test weeks the model had not seen:
 
 | Forecast distance | Typical miss: fuller model | Typical miss: simple baseline |
 |---|---|---|
-| 1 week ahead | ₱0.87 per kg (2.2%) | ₱0.73 per kg (1.8%) |
-| 12 weeks ahead | ₱2.06 per kg (5.1%) | ₱2.31 per kg (5.7%) |
-| **All 12 weeks combined** | **₱1.37 per kg (3.4%)** | **₱1.25 per kg (3.1%)** |
+| 1 week ahead | ₱0.92 per kg (2.3%) | ₱0.73 per kg (1.8%) |
+| 12 weeks ahead | ₱2.07 per kg (5.1%) | ₱2.31 per kg (5.7%) |
+| **All 12 weeks combined** | **₱1.39 per kg (3.5%)** | **₱1.25 per kg (3.1%)** |
 
 *"Typical miss" is the average gap between forecast and actual price.*
 
@@ -122,28 +124,28 @@ What this means in plain terms:
 - Twelve weeks out, both versions did worse, on a standard accuracy score, than simply guessing that prices would stay near the period's average. Long-range figures should be read as a rough direction, not a precise number.
 
 ### Did the extra indicators help?
-**Not measurably.** Over all 12 weeks combined, the simple baseline was slightly more accurate, and the statistical test found **no reliable difference** between the two models (the result could easily be luck: p = 0.63; a difference is normally called reliable only below 0.05). This is a legitimate research result, not a failure of the tool. It means that, with the data available, recent price history carries most of the usable signal.
+**Not measurably.** Over all 12 weeks combined, the simple baseline was slightly more accurate, and the statistical test found **no reliable difference** between the two models (the result could easily be luck: p = 0.54; a difference is normally called reliable only below 0.05). This is a legitimate research result, not a failure of the tool. It means that, with the data available, recent price history carries most of the usable signal.
 
 ### The current 12-week forecast
-The latest observed price was **₱43.74 per kg (week of 27 April 2026)**. The forecasts for the 12 weeks that follow (4 May – 20 July 2026) are:
+The latest observed price was **₱43.75 per kg (week of 27 April 2026)**. The forecasts for the 12 weeks that follow (4 May – 20 July 2026) are:
 
 | | First week (4 May) | Last week (20 July) | Change from latest price |
 |---|---|---|---|
-| Fuller model | ₱44.14 | ₱48.63 | about **+11%** |
-| Simple baseline | ₱41.67 | ₱44.81 | about **+2%** |
+| Fuller model | ₱41.38 | ₱43.87 | about **+0.3%** |
+| Simple baseline | ₱41.67 | ₱44.81 | about **+2.4%** |
 
-Both versions end the period above the latest price, but they disagree about how far prices will rise. Because neither was shown to be reliably better, and the fuller model's inputs are partly outside what it learned from, **the forecast is best read as a rough direction, not as a precise number.**
+Both versions start about ₱2 below the latest price and end close to or slightly above it (the fuller model almost level, the simple baseline about 2.4% higher), so their forecasts are fairly similar. Because neither was shown to be reliably better, and the fuller model's inputs (diesel and the exchange rate) are partly outside what it learned from, **the forecast is best read as a rough direction, not as a precise number.**
 
 ### What drove the fuller model's forecast?
 Averaged across the 12 forecast weeks, the factors pushing the fuller model's forecast (in ₱ per kg) were:
 
 | Factor | Average push on the forecast |
 |---|---|
-| Recent rice prices | **+5.38** (up) |
-| USD/PHP exchange rate | **+2.56** (up) |
-| Rice import volume | **+1.93** (up) |
-| Diesel price | **−1.22** (down) |
-| Rice stockpile | **−0.40** (down) |
+| Recent rice prices | **+5.19** (up) |
+| USD/PHP exchange rate | **+2.32** (up) |
+| Rice import volume | **−1.34** (down) |
+| Diesel price | **−1.28** (down) |
+| Rice stockpile | **−0.41** (down) |
 | Palay production | about 0 |
 
 Diesel pushing the forecast *down* while diesel prices are at record highs is not what everyday reasoning would suggest. This is a good example of why the explanations show how the *model* behaves rather than how the *world* works, and why those unusually high inputs deserve a second look.
@@ -158,7 +160,7 @@ Diesel pushing the forecast *down* while diesel prices are at record highs is no
 - **Export report**: downloads the selected sections as a PDF or Excel file.
 - Every table has a short "Reading" note in plain language beneath it.
 
-If the data cannot be loaded or the forecasting process fails, the dashboard now shows a clear message saying **what went wrong, where, and what to do next**, instead of a technical error screen.
+If the data cannot be loaded or the forecasting process fails, the dashboard shows a clear message saying **what went wrong, where, and what to do next**, instead of a technical error screen.
 
 ---
 
